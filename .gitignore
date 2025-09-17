@@ -1,4 +1,4 @@
-.build
-build.log
-x-tools
-linux-freescale-3.0.35
+/.build
+/build.log
+/x-tools
+/linux-imx

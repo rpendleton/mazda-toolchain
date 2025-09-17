@@ -35,19 +35,17 @@ be fairly easy to understand as long as you know what you're doing.
    cd mazda-toolchain
    ```
 
-3. Download the Freescale Linux kernel. The processor used by Mazda Connect is
-   based on the Freescale i.MX6. You can download the proper Linux kernel source
-   tree from Freescale's git repository.
+3. Download the NXP i.MX Linux kernel. The processor used by Mazda Connect is
+   based on the NXP (formerly Freescale) i.MX6. You can download the proper Linux
+   kernel source tree from the official NXP repository.
 
-   For cmu150_NA_55.00.753A, this is linux-2.6-imx#3.0.35-4.1.0. If you are
+   For cmu150_NA_55.00.753A, this is linux-imx#3.0.35-4.1.0. If you are
    cloning the kernel to a different folder, make sure you update the custom
    Linux kernel path in the ct-ng config file.
 
    ```shell
    # from mazda-toolchain
-   git clone git://git.freescale.com/imx/linux-2.6-imx.git linux-freescale-3.0.35
-   cd linux-freescale-3.0.35
-   git checkout imx_3.0.35_4.1.0
+   git clone -b rel_imx_3.0.35_4.1.0_ga_caf https://github.com/nxp-imx/linux-imx.git linux-imx
    ```
 
 4. Obtain the Linux kernel configuration file from your vehicle. You can get the
@@ -56,7 +54,7 @@ be fairly easy to understand as long as you know what you're doing.
    my config for convenience.
 
    ```shell
-   # from linux-freescale-3.0.35
+   # from linux-imx
    ssh root@192.168.53.1
    insmod /lib/modules/3.0.35/kernel/kernel/configs.ko
    exit
@@ -68,15 +66,15 @@ be fairly easy to understand as long as you know what you're doing.
 
 5. Update config to add missing values. In some cases, the config file obtained
    from your car may not include all of the values that are present in the
-   Freescale repository. You can add any new options by running the following,
+   NXP repository. You can add any new options by running the following,
    similar to how you would a regular Linux kernel:
 
    ```shell
-   # from linux-freescale-3.0.35
+   # from linux-imx
    make ARCH=arm oldconfig
    ```
 
-6. Patch the kernel headers. One of the headers exported by Freescale depends on
+6. Patch the kernel headers. One of the headers exported by NXP depends on
    non-exported headers. Rather than exporting some internal headers, it's
    easier to simply un-export the one header.
 
@@ -87,7 +85,7 @@ be fairly easy to understand as long as you know what you're doing.
    or you will encounter a build failure a few minutes into your build.
 
    ```shell
-   # from linux-freescale-3.0.35
+   # from linux-imx
    make ARCH=arm headers_install
    make ARCH=arm headers_check
    ```
@@ -97,7 +95,7 @@ be fairly easy to understand as long as you know what you're doing.
    crosstool-ng, install it before running this step.
 
    ```shell
-   # from linux-freescale-3.0.35
+   # from linux-imx
    cd ../
    ct-ng build
    ```

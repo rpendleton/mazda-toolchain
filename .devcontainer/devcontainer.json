@@ -1,0 +1,30 @@
+{
+    "name": "Mazda Development Environment",
+    "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu",
+    "features": {
+        "./features/mazda-toolchain": {
+            "version": "latest",
+            "installCMakePresets": true
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools",
+                "ms-vscode.cpptools-extension-pack",
+                "twxs.cmake"
+            ],
+            "settings": {
+                "cmake.configureOnOpen": false,
+                "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"
+            }
+        }
+    },
+    "forwardPorts": [],
+    "postCreateCommand": "echo 'Mazda development environment ready! Use arm-cortexa9_neon-linux-musleabihf-gcc to compile.'",
+    "remoteUser": "vscode",
+    "mounts": [
+        "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+    ]
+}

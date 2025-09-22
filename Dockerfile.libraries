@@ -1,0 +1,96 @@
+FROM ubuntu AS base
+
+RUN apt-get update
+RUN apt-get install -y curl git vim wget unzip
+RUN apt-get install -y build-essential cmake pkg-config
+RUN apt-get install -y autoconf automake libtool
+
+COPY --from=cr.rp.dev/mazda-toolchain /opt/mazda-toolchain /opt/mazda-toolchain
+
+WORKDIR /opt/mazda-libraries/.build
+
+# build expat
+RUN <<ABC
+    #!/bin/bash -e
+
+    git clone -b R_2_7_2 https://github.com/libexpat/libexpat.git
+    cd libexpat/expat
+
+    ./buildconf.sh
+
+    ./configure \
+        --without-tests \
+        --without-examples \
+        --prefix=/opt/mazda-libraries \
+        --host=arm-cortexa9_neon-linux-musleabihf \
+        CC=/opt/mazda-toolchain/bin/arm-cortexa9_neon-linux-musleabihf-gcc \
+        CXX=/opt/mazda-toolchain/bin/arm-cortexa9_neon-linux-musleabihf-g++
+
+    make
+    make install
+ABC
+
+# build dbus
+RUN <<ABC
+    #!/bin/bash -e
+
+    git clone -b dbus-1.16.2 https://gitlab.freedesktop.org/dbus/dbus.git
+    cd dbus
+
+    mkdir build
+    cd build
+
+    cmake \
+        -DCMAKE_TOOLCHAIN_FILE=/opt/mazda-toolchain/toolchain.cmake \
+        -DDBUS_SESSION_SOCKET_DIR=/tmp \
+        -DCMAKE_INSTALL_PREFIX=/opt/mazda-libraries \
+        -DCMAKE_BUILD_TYPE=Release \
+        ..
+
+    make
+    make install
+ABC
+
+# download protobuf
+RUN <<ABC
+    #!/bin/bash -e
+    wget "https://github.com/protocolbuffers/protobuf/releases/download/v2.6.0/protobuf-2.6.0.tar.gz"
+    tar -xf protobuf-2.6.0.tar.gz
+    cp -R protobuf-2.6.0 protobuf-2.6.0-native
+ABC
+
+# build native protobuf
+RUN <<ABC
+    #!/bin/bash -e
+    cd protobuf-2.6.0-native
+    ./configure
+    make -j10
+ABC
+
+# build cross protobuf
+RUN <<ABC
+    #!/bin/bash -e
+
+    export TOOLCHAIN=/opt/mazda-toolchain
+    export TARGET_TRIPLET=arm-cortexa9_neon-linux-musleabihf
+    export SYSROOT=$TOOLCHAIN/$TARGET_TRIPLET/sysroot
+    export CC=$TOOLCHAIN/bin/$TARGET_TRIPLET-gcc
+    export CXX=$TOOLCHAIN/bin/$TARGET_TRIPLET-g++
+    export AR=$TOOLCHAIN/bin/$TARGET_TRIPLET-ar
+    export STRIP=$TOOLCHAIN/bin/$TARGET_TRIPLET-strip
+    export RANLIB=$TOOLCHAIN/bin/$TARGET_TRIPLET-ranlib
+    export CFLAGS="--sysroot=$SYSROOT -mcpu=cortex-a9 -mfloat-abi=hard -mfpu=neon"
+    export CXXFLAGS="$CFLAGS -std=c++0x"
+    export LDFLAGS="--sysroot=$SYSROOT"
+
+    cd protobuf-2.6.0
+
+    ./configure --host=arm-linux-gnueabihf \
+        --prefix=/opt/mazda-libraries \
+        --disable-shared \
+        --enable-static \
+        --with-protoc=$PWD/../protobuf-2.6.0-native/src/protoc
+
+    make -j10
+    make install
+ABC

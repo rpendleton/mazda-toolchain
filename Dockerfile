@@ -1,3 +1,4 @@
+# Step 1: Build and install crosstool-ng
 FROM ubuntu:latest AS crosstool-ng
 
 RUN apt-get update && apt-get install -y \
@@ -43,6 +44,7 @@ RUN wget "${CTNG_URL}" \
     && rm -rf .build
 
 
+# Step 2: Use crosstool-ng to build the toolchain
 FROM crosstool-ng AS toolchain-builder
 
 USER ubuntu
@@ -61,6 +63,23 @@ COPY .config .config
 RUN /opt/crosstool-ng/bin/ct-ng build \
     && rm -rf .build
 
+
+# Step 3: Copy the built toolchain and apply any final modifications
 FROM ubuntu:latest AS publish
 
-COPY --from=toolchain-builder /opt/mazda-toolchain/.build/x-tools/arm-cortexa9_neon-linux-musleabihf/ /opt/mazda-toolchain
+COPY --from=toolchain-builder \
+  /opt/mazda-toolchain/.build/x-tools/arm-cortexa9_neon-linux-musleabihf/ \
+  /opt/mazda-toolchain
+
+RUN <<ABC
+    chmod u+w /opt/mazda-toolchain/toolchain.cmake
+
+    cat >> /opt/mazda-toolchain/toolchain.cmake <<EOF
+
+# look for toolchain files in non-standard paths to avoid rootfs modification
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,/mnt/sd_nav/tweaks/lib-sysroot")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--dynamic-linker=/mnt/sd_nav/tweaks/lib-sysroot/ld-musl-armhf.so.1")
+EOF
+
+    chmod u-w /opt/mazda-toolchain/toolchain.cmake
+ABC

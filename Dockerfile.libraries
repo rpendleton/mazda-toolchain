@@ -94,3 +94,5 @@ RUN <<ABC
     make -j10
     make install
 ABC
+
+RUN apt-get install ninja-build

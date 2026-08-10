@@ -78,9 +78,9 @@ RUN <<ABC
 
 # look for toolchain files in non-standard paths to avoid rootfs modification
 set(ENV{PKG_CONFIG_PATH} "/opt/mazda-libraries/lib/pkgconfig:${CMAKE_FIND_ROOT_PATH}/usr/lib/pkgconfig")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,/mnt/sd_nav/tweaks/lib")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,/mnt/sd_nav/tweaks/lib-sysroot")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--dynamic-linker=/mnt/sd_nav/tweaks/lib-sysroot/ld-musl-armhf.so.1")
+set(CMAKE_EXE_LINKER_FLAGS "\${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,/mnt/sd_nav/tweaks/lib")
+set(CMAKE_EXE_LINKER_FLAGS "\${CMAKE_EXE_LINKER_FLAGS} -Wl,-rpath,/mnt/sd_nav/tweaks/lib-sysroot")
+set(CMAKE_EXE_LINKER_FLAGS "\${CMAKE_EXE_LINKER_FLAGS} -Wl,--dynamic-linker=/mnt/sd_nav/tweaks/lib-sysroot/ld-musl-armhf.so.1")
 EOF
 
     chmod u-w /opt/mazda-toolchain/toolchain.cmake
